@@ -10,7 +10,7 @@ function findEnv(re, not) {
 }
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || findEnv(/REST_(API_)?URL$/);
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || findEnv(/REST_(API_)?TOKEN$/, /READ_ONLY/);
-const ADMIN = process.env.ADMIN_KEY || '';
+const ADMIN = (process.env.ADMIN_KEY || '').trim();
 const MODERATE = process.env.MODERATE === '1';
 const MAX_ITEMS = 60;
 const BAD = /(merde|putain|connard|salope|pute|encul|nique|fuck|shit|bitch|sex|porn|nazi|kkk)/i;
@@ -26,7 +26,7 @@ async function redis(cmds) {
   return j.map(x => { if (x.error) throw new Error(x.error); return x.result; });
 }
 const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
-const isAdmin = req => ADMIN && req.headers['x-admin-key'] && sha(req.headers['x-admin-key']) === sha(ADMIN);
+const isAdmin = req => ADMIN && req.headers['x-admin-key'] && sha(String(req.headers['x-admin-key']).trim()) === sha(ADMIN);
 const send = (res, code, obj) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(obj)); };
 
 function clean(b) {
@@ -52,6 +52,7 @@ module.exports = async (req, res) => {
   try {
     if (!URL_ || !TOKEN) return send(res, 503, { error: 'Base de données non configurée.', detail: 'variables manquantes' });
     const q = req.query || {};
+    if (req.method === 'GET' && q.check === '1') return send(res, 200, { cleAnimateurDefinie: !!ADMIN, cleAcceptee: !!isAdmin(req), moderation: MODERATE, nbDessins: (await redis([['ZCARD', 'gallery:idx']]))[0] });
     if (req.method === 'GET') {
       const admin = isAdmin(req) && q.all === '1';
       const ids = (await redis([['ZREVRANGE', 'gallery:idx', 0, 199]]))[0] || [];
