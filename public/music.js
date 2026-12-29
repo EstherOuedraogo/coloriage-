@@ -1,5 +1,5 @@
 'use strict';
-/* 10 musiques : 7 chants de Noël traditionnels (domaine public), joués par synthétiseur, + 3 ambiances originales. */
+/* 10 musiques : 7 comptines traditionnelles (domaine public), jouées par synthétiseur, + 3 ambiances originales. */
 window.Music=(function(){
   const M={touched:false};
   let ctx,master,fx,on=false,timer=null,tr=0,pos=0,t0=0,nextT=0,bar=0,st=0;
@@ -15,33 +15,23 @@ window.Music=(function(){
   }
   /* ---------- chants ---------- */
   const SONGS=[
-   {name:'Douce nuit',emoji:'🌙',bpm:58,bar:3,pick:0,tonic:0,kind:'box',
-    mel:`G4:1.5 A4:.5 G4:1 | E4:3 | G4:1.5 A4:.5 G4:1 | E4:3 | D5:2 D5:1 | B4:3 | C5:2 C5:1 | G4:2 r:1 |
-         A4:2 A4:1 | C5:1.5 B4:.5 A4:1 | G4:1.5 A4:.5 G4:1 | E4:2 r:1 | A4:2 A4:1 | C5:1.5 B4:.5 A4:1 | G4:1.5 A4:.5 G4:1 | E4:3 |
-         D5:2 D5:1 | F5:1.5 D5:.5 B4:1 | C5:3 | E5:3 | C5:1 G4:1 E4:1 | G4:1.5 F4:.5 D4:1 | C4:3`},
-   {name:'Les anges dans nos campagnes (Gloria)',emoji:'👼',bpm:100,bar:4,pick:0,tonic:2,kind:'bell',
-    mel:`F#4:1 F#4:1 F#4:1 A4:1 | A4:1.5 G4:.5 F#4:2 | F#4:1 E4:1 F#4:1 A4:1 | F#4:1.5 E4:.5 D4:2 |
-         F#4:1 F#4:1 F#4:1 A4:1 | A4:1.5 G4:.5 F#4:2 | F#4:1 E4:1 F#4:1 A4:1 | F#4:1.5 E4:.5 D4:2 |
-         A4:2 B4:.5 A4:.5 G4:.5 F#4:.5 | G4:2 A4:.5 G4:.5 F#4:.5 E4:.5 | F#4:2 G4:.5 F#4:.5 E4:.5 D4:.5 | E4:1.5 A3:.5 A3:2 | D4:1 E4:1 F#4:1 G4:1 | F#4:2 E4:1 r:1 |
-         A4:2 B4:.5 A4:.5 G4:.5 F#4:.5 | G4:2 A4:.5 G4:.5 F#4:.5 E4:.5 | F#4:2 G4:.5 F#4:.5 E4:.5 D4:.5 | E4:1.5 A3:.5 A3:2 | D4:1 E4:1 F#4:1 G4:1 | F#4:2 E4:2 | D4:4`},
-   {name:'Joy to the World',emoji:'🎶',bpm:112,bar:2,pick:0,tonic:2,kind:'bell',
-    mel:`D5:1 C#5:.75 B4:.25 | A4:1.5 G4:.5 | F#4:1 E4:1 | D4:1.5 A4:.5 | B4:1.5 B4:.5 | C#5:1.5 C#5:.5 | D5:2 | D5:1.5 D5:.5 |
-         D5:.5 C#5:.5 B4:.5 A4:.5 | A4:.75 G4:.25 F#4:.5 D5:.5 | D5:.5 C#5:.5 B4:.5 A4:.5 | A4:.75 G4:.25 F#4:1 |
-         F#4:.5 F#4:.5 F#4:.5 F#4:.25 G4:.25 | A4:1.5 G4:.25 F#4:.25 | E4:.5 E4:.5 E4:.5 E4:.25 F#4:.25 | G4:1.5 F#4:.25 E4:.25 |
-         D4:.5 D5:1 B4:.5 | A4:.75 G4:.25 F#4:.5 G4:.5 | F#4:1 E4:1 | D4:2`},
-   {name:'Venez divin Messie',emoji:'✨',bpm:88,bar:4,pick:1,tonic:5,kind:'warm',
-    mel:`F4:1 | F4:2 C4:1 F4:1 | G4:2 C4:2 | A4:1 G4:1 A4:1 Bb4:1 | A4:2 G4:1 F4:1 | F4:2 E4:1 D4:1 | E4:1 F4:1 G4:1 A4:1 | E4:2 D4:1.5 C4:.5 | C4:3 r:1 |
-         C5:2 Bb4:1 A4:1 | Bb4:2 A4:2 | G4:1 A4:1 F4:1 G4:1 | E4:1.5 D4:.5 C4:1 F4:1 | F4:1 E4:1 F4:1 G4:1 | F4:2 C4:1 A4:1 | A4:1 G4:1 A4:1 Bb4:1 | A4:2 G4:1 A4:1 | Bb4:1 A4:1 G4:1 F4:1 | E4:2 F4:1 Bb4:1 | A4:2 G4:1.5 F4:.5 | F4:3 r:1`},
-   {name:'Jingle Bells',emoji:'🛷',bpm:126,bar:4,pick:0,tonic:0,kind:'box',
-    mel:`E4:1 E4:1 E4:2 | E4:1 E4:1 E4:2 | E4:1 G4:1 C4:1.5 D4:.5 | E4:4 | F4:1 F4:1 F4:1 F4:1 | F4:1 E4:1 E4:1 E4:1 | E4:1 D4:1 D4:1 E4:1 | D4:2 G4:2 |
-         E4:1 E4:1 E4:2 | E4:1 E4:1 E4:2 | E4:1 G4:1 C4:1.5 D4:.5 | E4:4 | F4:1 F4:1 F4:1 F4:1 | F4:1 E4:1 E4:1 E4:1 | E4:1 G4:1 G4:1 F4:1 | D4:1 C4:3`},
-   {name:'Mon beau sapin',emoji:'🎄',bpm:100,bar:3,pick:1,tonic:7,kind:'warm',
-    mel:`D4:1 | G4:.75 G4:.25 G4:1 A4:1 | B4:.75 B4:.25 B4:1.5 B4:.5 | A4:.5 B4:.5 C5:1 F#4:1 | A4:1 G4:1 r:.5 D5:.5 | D5:.5 B4:.5 E5:1.5 D5:.5 | D5:.5 C5:.5 C5:1.5 C5:.5 | C5:.5 A4:.5 D5:1.5 C5:.5 | C5:.5 B4:.5 B4:1 D4:1 |
-         G4:.75 G4:.25 G4:1 A4:1 | B4:.75 B4:.25 B4:1.5 B4:.5 | A4:.5 B4:.5 C5:1 F#4:1 | A4:1 G4:2`},
-   {name:'Deck the Halls',emoji:'🔔',bpm:112,bar:4,pick:0,tonic:7,kind:'bell',
-    mel:`D5:1.5 C5:.5 B4:1 A4:1 | G4:1 A4:1 B4:1 G4:1 | A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 A4:.5 | G4:1 F#4:1 G4:2 |
-         A4:1.5 B4:.5 C5:1 A4:1 | B4:1.5 C5:.5 D5:1 A4:1 | B4:.5 C#5:.5 D5:1 E5:.5 F#5:.5 G5:1 | F#5:1 E5:1 D5:2 |
-         D5:1.5 C5:.5 B4:1 A4:1 | G4:1 A4:1 B4:1 G4:1 | E5:.5 E5:.5 E5:.5 E5:.5 D5:1.5 C5:.5 | B4:1 A4:1 G4:2`}
+   {name:'Frère Jacques',emoji:'🔔',bpm:104,bar:4,pick:0,tonic:0,kind:'bell',
+    mel:`C4:1 D4:1 E4:1 C4:1 | C4:1 D4:1 E4:1 C4:1 | E4:1 F4:1 G4:2 | E4:1 F4:1 G4:2 | G4:.5 A4:.5 G4:.5 F4:.5 E4:1 C4:1 | G4:.5 A4:.5 G4:.5 F4:.5 E4:1 C4:1 | C4:1 G3:1 C4:2 | C4:1 G3:1 C4:2`},
+   {name:'Au clair de la lune',emoji:'🌙',bpm:92,bar:4,pick:0,tonic:0,kind:'box',
+    mel:`C4:1 C4:1 C4:1 D4:1 | E4:2 D4:2 | C4:1 E4:1 D4:1 D4:1 | C4:4 | C4:1 C4:1 C4:1 D4:1 | E4:2 D4:2 | C4:1 E4:1 D4:1 D4:1 | C4:4 |
+         D4:1 D4:1 D4:1 D4:1 | A4:2 A4:2 | D4:1 C4:1 B3:1 A3:1 | G3:4 | C4:1 C4:1 C4:1 D4:1 | E4:2 D4:2 | C4:1 E4:1 D4:1 D4:1 | C4:4`},
+   {name:'Ah ! vous dirai-je, maman',emoji:'⭐',bpm:108,bar:4,pick:0,tonic:0,kind:'box',
+    mel:`C4:1 C4:1 G4:1 G4:1 | A4:1 A4:1 G4:2 | F4:1 F4:1 E4:1 E4:1 | D4:1 D4:1 C4:2 | G4:1 G4:1 F4:1 F4:1 | E4:1 E4:1 D4:2 | G4:1 G4:1 F4:1 F4:1 | E4:1 E4:1 D4:2 |
+         C4:1 C4:1 G4:1 G4:1 | A4:1 A4:1 G4:2 | F4:1 F4:1 E4:1 E4:1 | D4:1 D4:1 C4:2`},
+   {name:'Marie et son petit agneau',emoji:'🐑',bpm:112,bar:4,pick:0,tonic:0,kind:'warm',
+    mel:`E4:1 D4:1 C4:1 D4:1 | E4:1 E4:1 E4:2 | D4:1 D4:1 D4:2 | E4:1 G4:1 G4:2 | E4:1 D4:1 C4:1 D4:1 | E4:1 E4:1 E4:1 E4:1 | D4:1 D4:1 E4:1 D4:1 | C4:4`},
+   {name:'Doucement sur l\'eau',emoji:'🚣',bpm:120,bar:3,pick:0,tonic:0,kind:'bell',
+    mel:`C4:1.5 C4:1.5 | C4:1 D4:.5 E4:1.5 | E4:1 D4:.5 E4:1 F4:.5 | G4:3 | C5:.5 C5:.5 C5:.5 G4:.5 G4:.5 G4:.5 | E4:.5 E4:.5 E4:.5 C4:.5 C4:.5 C4:.5 | G4:1 F4:.5 E4:1 D4:.5 | C4:3`},
+   {name:'L\'Ode à la joie',emoji:'🎶',bpm:112,bar:4,pick:0,tonic:0,kind:'bell',
+    mel:`E4:1 E4:1 F4:1 G4:1 | G4:1 F4:1 E4:1 D4:1 | C4:1 C4:1 D4:1 E4:1 | E4:1.5 D4:.5 D4:2 | E4:1 E4:1 F4:1 G4:1 | G4:1 F4:1 E4:1 D4:1 | C4:1 C4:1 D4:1 E4:1 | D4:1.5 C4:.5 C4:2 |
+         D4:1 D4:1 E4:1 C4:1 | D4:1 E4:.5 F4:.5 E4:1 C4:1 | D4:1 E4:.5 F4:.5 E4:1 D4:1 | C4:1 D4:1 G3:2 | E4:1 E4:1 F4:1 G4:1 | G4:1 F4:1 E4:1 D4:1 | C4:1 C4:1 D4:1 E4:1 | D4:1.5 C4:.5 C4:2`},
+   {name:'Le pont de Londres',emoji:'🌉',bpm:116,bar:4,pick:0,tonic:0,kind:'warm',
+    mel:`G4:1.5 A4:.5 G4:1 F4:1 | E4:1 F4:1 G4:2 | D4:1 E4:1 F4:2 | E4:1 F4:1 G4:2 | G4:1.5 A4:.5 G4:1 F4:1 | E4:1 F4:1 G4:2 | D4:2 G4:2 | E4:1 C4:3`}
   ];
   const TRI=[[0,4,7],[5,9,0],[7,11,2],[9,0,4],[2,5,9]]; /* I IV V vi ii */
   function compile(sg){
@@ -77,8 +67,8 @@ window.Music=(function(){
   /* ---------- ambiances originales (générées) ---------- */
   const AMB=[
    {name:'Boîte à musique',emoji:'🎁',bpm:76,type:'sine',mel:.45,prog:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],scale:[72,74,76,79,81,84]},
-   {name:'Neige douce',emoji:'❄️',bpm:58,type:'triangle',mel:.3,prog:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],scale:[69,72,74,76,79,81]},
-   {name:'Traîneau joyeux',emoji:'🛷',bpm:106,type:'triangle',mel:.55,prog:[[55,59,62],[60,64,67],[62,66,69],[52,55,59]],scale:[67,69,71,74,76,79,83]}
+   {name:'Ciel étoilé',emoji:'🌌',bpm:58,type:'triangle',mel:.3,prog:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],scale:[69,72,74,76,79,81]},
+   {name:'Course folle',emoji:'🏎️',bpm:106,type:'triangle',mel:.55,prog:[[55,59,62],[60,64,67],[62,66,69],[52,55,59]],scale:[67,69,71,74,76,79,83]}
   ];
   const TRACKS=[...SONGS.map(s=>({name:s.name,emoji:s.emoji,song:s})),...AMB.map(a=>({name:a.name+' (ambiance)',emoji:a.emoji,amb:a}))];
   M.tracks=TRACKS;
