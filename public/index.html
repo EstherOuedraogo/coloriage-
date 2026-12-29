@@ -98,6 +98,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-
 <style>
 .ctop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .ctop h2{margin:0;font-size:1.3rem}
+.vocab{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:0 0 10px}
+.vocab .w{display:inline-flex;gap:6px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.vocab .w.main{background:#e8f6ee;border-color:#2e9e5b;font-size:1.15rem}
+.vocab .lbl{font-size:.85rem;color:#6b6a7a}
+.card .en{font-size:.85rem;color:#2e7d52;font-weight:700;margin:0}
 .stage-wrap{display:grid;gap:12px;grid-template-columns:1fr}
 .stage{background:#fff;border:3px solid var(--line);border-radius:22px;padding:8px;touch-action:manipulation;width:min(100%,calc(100vh - 250px));min-width:260px;margin:0 auto}
 .stage svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
@@ -122,6 +127,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-
       <button class="btn ok" id="cSave">💾 Enregistrer</button>
     </div>
   </div>
+  <div class="vocab" id="vocab" hidden></div>
   <div class="stage-wrap">
     <div class="stage" id="stage" aria-label="Dessin à colorier"></div>
     <div class="pal" id="pal" role="group" aria-label="Couleurs"></div>
@@ -215,7 +221,7 @@ function renderHome(){
     const c=document.createElement('button');c.className='card pick';c.type='button';
     const t=document.createElement('div');t.className='thumb';t.innerHTML=svgFor(id,draft&&cleanFills(draft,id),false);
     const n=document.createElement('p');n.className='nm';n.textContent=DRAW[id].title;
-    c.append(t,n);
+    c.append(t,n);if(DRAW[id].en){const e=document.createElement('p');e.className='en';e.textContent='🇬🇧 '+DRAW[id].en;c.append(e)}
     if(draft&&Object.keys(draft).length){const b=document.createElement('span');b.className='badge';b.textContent='✏️ en cours';c.append(b)}
     c.addEventListener('click',()=>openFresh(id));
     g.append(c);
@@ -236,12 +242,25 @@ function buildPalette(){
   const inp=document.createElement('input');inp.type='color';inp.id='customColor';inp.value='#ff7f50';inp.setAttribute('aria-label','Choisir une autre couleur');
   inp.addEventListener('input',()=>pick(inp.value.toLowerCase(),true));lab.append(inp);p.append(lab);
 }
-function pick(c,custom){color=c;document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',String(!custom&&b.dataset.c===c)))}
+
+/* ---------- Vocabulaire anglais ---------- */
+const COLEN={'#e53935':'Red','#fb8c00':'Orange','#fdd835':'Yellow','#9ccc65':'Light green','#2e9e5b':'Green','#1b6b45':'Dark green','#26c6da':'Turquoise','#1e88e5':'Blue','#3949ab':'Dark blue','#8e24aa':'Purple','#f06292':'Pink','#f8bbd0':'Light pink','#8d5a3b':'Brown','#e0b98a':'Beige','#9e9e9e':'Gray','#2b2a3a':'Black'};
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;u.pitch=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
+const canSpeak='speechSynthesis' in window;
+function wbtn(txt,main){const b=document.createElement('button');b.type='button';b.className='w'+(main?' main':'');b.textContent=txt+(canSpeak?' 🔊':'');b.addEventListener('click',()=>say(txt));return b}
+function renderVocab(){
+  const v=$('#vocab');v.textContent='';if(!cur||!DRAW[cur.id].en){v.hidden=true;return}
+  const d=DRAW[cur.id];v.hidden=false;
+  const l=document.createElement('span');l.className='lbl';l.textContent='🇬🇧 In English :';v.append(l,wbtn(d.en,true));
+  (d.w||[]).forEach(w=>v.append(wbtn(w)));
+  const c=COLEN[color];if(c)v.append(wbtn(c));
+}
+function pick(c,custom){color=c;document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',String(!custom&&b.dataset.c===c)));if(cur){renderVocab();if(!custom&&COLEN[c])say(COLEN[c])}}
 function openDrawing(id,fills,entryId){
   cur={id,fills:{...fills},hist:[],entryId};
   $('#cTitle').textContent=DRAW[id].title;
   $('#stage').innerHTML=svgFor(id,cur.fills,true);
-  updUndo();show('color');
+  renderVocab();updUndo();show('color');
 }
 function updUndo(){$('#cUndo').disabled=!cur||!cur.hist.length}
 let draftT;function saveDraft(){clearTimeout(draftT);draftT=setTimeout(()=>{if(!cur)return;if(Object.keys(cur.fills).length)LS.set('coloriage.v1.draft.'+cur.id,cur.fills);else LS.del('coloriage.v1.draft.'+cur.id)},400)}

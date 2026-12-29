@@ -288,9 +288,18 @@ SUBJ.alien={t:'L\'extra-terrestre',cat:'Aventure',bgs:['c','f'],f:()=>[
  L(200,150,70,74),C(172,142,22),C(228,142,22),C(172,142,10),C(228,142,10),C(200,170,9),smile(200,194,18),
  R(110,276,100,18,8),L(200,288,128,34),C(130,300,7),C(170,310,7),C(230,310,7),C(270,300,7)]};
 
+
+/* ----- vocabulaire anglais ----- */
+const EN={course:'Race car',pompier:'Fire truck',benne:'Dump truck',bus:'Bus',train:'Train',avion:'Airplane',helico:'Helicopter',fusee:'Rocket',
+ vampire:'Vampire',chauve:'Bat',fantome:'Ghost',monstre:'Monster',citrouille:'Pumpkin',squelette:'Skeleton',
+ lune:'Moon',etoile:'Star',agneau:'Lamb',souris:'Mouse',jacques:'Bell',alouette:'Bird',navire:'Boat',meunier:'Windmill',
+ lion:'Lion',elephant:'Elephant',girafe:'Giraffe',singe:'Monkey',chat:'Cat',chien:'Dog',lapin:'Rabbit',tortue:'Turtle',panda:'Panda',poisson:'Fish',hibou:'Owl',
+ trex:'Dinosaur',diplo:'Dinosaur',tricera:'Dinosaur',princesse:'Princess',chateau:'Castle',dragon:'Dragon',licorne:'Unicorn',sirene:'Mermaid',fee:'Fairy',
+ pirate:'Pirate',robot:'Robot',astronaute:'Astronaut',alien:'Alien'};
+const BGW={d:['Sun','Cloud','Hill'],n:['Moon','Star','Hill'],s:['Sun','Cloud','Wave'],c:['Planet','Star','Moon'],g:['Sun','Cloud','Flower'],f:['Balloon','Star']};
 const DRAW={}, ORDER=[];
-function add(id,title,cat,els){DRAW[id]={title,cat,els:els.flat(Infinity)};ORDER.push(id)}
-Object.keys(SUBJ).forEach(k=>{const s=SUBJ[k];s.bgs.forEach(v=>{const [lab,bg]=BGS[v];add(k+'_'+v,s.t+' · '+lab,s.cat,[...bg(),...s.f()])})});
+function add(id,title,cat,els,en,w){DRAW[id]={title,cat,els:els.flat(Infinity),en:en||'',w:w||[]};ORDER.push(id)}
+Object.keys(SUBJ).forEach(k=>{const s=SUBJ[k];s.bgs.forEach(v=>{const [lab,bg]=BGS[v];add(k+'_'+v,s.t+' · '+lab,s.cat,[...bg(),...s.f()],EN[k],BGW[v])})});
 
 const rng=seed=>{let s=(seed*2654435761)%2147483647||1;return()=>(s=(s*16807)%2147483647)/2147483647};
 
@@ -321,8 +330,8 @@ function mandala(seed){
   }
   els.push(C(cx,cy,26),S(cx,cy,22,9,8),C(cx,cy,7));
   return els}
-for(let i=1;i<=4;i++)add('fleur'+i,'Fleur magique n°'+i,'Mandalas & fleurs',bloom(i));
-for(let i=1;i<=4;i++)add('mandala'+i,'Mandala n°'+i,'Mandalas & fleurs',mandala(i));
+for(let i=1;i<=4;i++)add('fleur'+i,'Fleur magique n°'+i,'Mandalas & fleurs',bloom(i),'Flower',['Petal']);
+for(let i=1;i<=4;i++)add('mandala'+i,'Mandala n°'+i,'Mandalas & fleurs',mandala(i),'Mandala',['Star']);
 
 const CATS=['Voitures & engins','Vampires & monstres','Comptines','Animaux','Dinosaures','Contes & magie','Aventure','Mandalas & fleurs'];
 window.DRAW=DRAW;window.IDS=ORDER;window.CATS=CATS;
